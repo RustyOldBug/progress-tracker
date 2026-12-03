@@ -86,7 +86,7 @@ function Meter({
 }
 
 export default function Dashboard() {
-  const { data, addWater, setSelectedDate } = useStore();
+  const { data, setSelectedDate } = useStore();
   const [trendPeriod, setTrendPeriod] = useState<'7' | '30'>('7');
   const [trendDate, setTrendDate] = useState(todayISO());
   const { profile } = data;
@@ -198,22 +198,6 @@ export default function Dashboard() {
               value={(daily?.water ?? 0) / 1000}
               target={profile.waterTargetMl / 1000}
               unit="L"
-              extra={
-                <span className="flex items-center gap-1">
-                  <Button variant="ghost" className="!min-h-8 !px-2 text-xs" onClick={() => addWater(today, 250)}>
-                    +250 ml
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="!min-h-8 !px-2 text-xs"
-                    disabled={!daily?.water}
-                    aria-label="Remove 250 ml water"
-                    onClick={() => addWater(today, -250)}
-                  >
-                    −250 ml
-                  </Button>
-                </span>
-              }
             />
             <Meter icon={<Footprints size={18} />} label="Steps" value={daily?.steps ?? 0} target={profile.stepsTarget} unit="" />
             <div className="flex items-center justify-between border-t border-line pt-3 text-sm">
@@ -264,8 +248,8 @@ export default function Dashboard() {
             <Button
               variant="ghost"
               className="!h-9 !min-h-9 !w-9 !px-0"
-              aria-label={`Previous ${periodLength} days`}
-              onClick={() => setTrendDate((date) => addDays(date, -periodLength))}
+              aria-label="Previous day"
+              onClick={() => setTrendDate((date) => addDays(date, -1))}
             >
               <ChevronLeft size={18} />
             </Button>
@@ -273,9 +257,9 @@ export default function Dashboard() {
             <Button
               variant="ghost"
               className="!h-9 !min-h-9 !w-9 !px-0"
-              aria-label={`Next ${periodLength} days`}
+              aria-label="Next day"
               disabled={nextDisabled}
-              onClick={() => setTrendDate((date) => addDays(date, periodLength))}
+              onClick={() => setTrendDate((date) => addDays(date, 1))}
             >
               <ChevronRight size={18} />
             </Button>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, RotateCcw } from 'lucide-react';
 import { useStore } from '../store';
 import { Button, Card, CardTitle, DateNav, Input, ProgressBar, Textarea, cx, useConfirm } from '../components/ui';
 import { checklistProgress, checklistStates, dayTotals } from '../lib/calc';
@@ -110,7 +110,27 @@ export default function Daily() {
           <p className="mb-2 font-display text-3xl font-bold tabular-nums">
             {fmt(rec.water / 1000, 2)} <span className="text-base font-semibold text-muted">/ {fmt(profile.waterTargetMl / 1000, 1)} L</span>
           </p>
-          <ProgressBar value={rec.water} max={profile.waterTargetMl} />
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <ProgressBar value={rec.water} max={profile.waterTargetMl} />
+            </div>
+            {rec.water > 0 && (
+              <button
+                type="button"
+                aria-label="Reset water for this day"
+                title="Reset water for this day"
+                disabled={futureDate}
+                className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-line bg-surface px-2 text-xs font-medium text-muted hover:text-ink disabled:opacity-50"
+                onClick={async () => {
+                  if (await confirm({ title: 'Reset water?', message: `Set water for ${formatLong(date)} back to 0 ml.`, confirmLabel: 'Reset water', danger: true }))
+                    updateDaily(date, (r) => ({ ...r, water: 0 }));
+                }}
+              >
+                <RotateCcw size={14} />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
           <p className="mt-2 text-sm text-muted">
             {rec.water >= profile.waterTargetMl
               ? 'Target reached.'
@@ -118,23 +138,8 @@ export default function Daily() {
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button disabled={futureDate} onClick={() => addWater(date, 250)}>+ 250 ml</Button>
-            <Button disabled={futureDate} onClick={() => addWater(date, 500)}>+ 500 ml</Button>
             <Button variant="ghost" disabled={futureDate || rec.water === 0} onClick={() => addWater(date, -250)} aria-label="Remove 250 ml water">− 250 ml</Button>
-            <Button variant="ghost" disabled={futureDate || rec.water === 0} onClick={() => addWater(date, -500)} aria-label="Remove 500 ml water">− 500 ml</Button>
           </div>
-          {rec.water > 0 && (
-            <Button
-              variant="ghost"
-              className="mt-2 w-full"
-              disabled={futureDate}
-              onClick={async () => {
-                if (await confirm({ title: 'Clear water intake?', message: `Set water for ${formatLong(date)} back to 0 ml.`, confirmLabel: 'Clear water', danger: true }))
-                  updateDaily(date, (r) => ({ ...r, water: 0 }));
-              }}
-            >
-              Clear all water for this day
-            </Button>
-          )}
           <div className="mt-2 flex gap-2">
             <Input
               type="number"
