@@ -199,9 +199,20 @@ export default function Dashboard() {
               target={profile.waterTargetMl / 1000}
               unit="L"
               extra={
-                <Button variant="ghost" className="!min-h-8 !px-2 text-xs" onClick={() => addWater(today, 250)}>
-                  +250 ml
-                </Button>
+                <span className="flex items-center gap-1">
+                  <Button variant="ghost" className="!min-h-8 !px-2 text-xs" onClick={() => addWater(today, 250)}>
+                    +250 ml
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="!min-h-8 !px-2 text-xs"
+                    disabled={!daily?.water}
+                    aria-label="Remove 250 ml water"
+                    onClick={() => addWater(today, -250)}
+                  >
+                    −250 ml
+                  </Button>
+                </span>
               }
             />
             <Meter icon={<Footprints size={18} />} label="Steps" value={daily?.steps ?? 0} target={profile.stepsTarget} unit="" />

@@ -119,7 +119,22 @@ export default function Daily() {
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button disabled={futureDate} onClick={() => addWater(date, 250)}>+ 250 ml</Button>
             <Button disabled={futureDate} onClick={() => addWater(date, 500)}>+ 500 ml</Button>
+            <Button variant="ghost" disabled={futureDate || rec.water === 0} onClick={() => addWater(date, -250)} aria-label="Remove 250 ml water">− 250 ml</Button>
+            <Button variant="ghost" disabled={futureDate || rec.water === 0} onClick={() => addWater(date, -500)} aria-label="Remove 500 ml water">− 500 ml</Button>
           </div>
+          {rec.water > 0 && (
+            <Button
+              variant="ghost"
+              className="mt-2 w-full"
+              disabled={futureDate}
+              onClick={async () => {
+                if (await confirm({ title: 'Clear water intake?', message: `Set water for ${formatLong(date)} back to 0 ml.`, confirmLabel: 'Clear water', danger: true }))
+                  updateDaily(date, (r) => ({ ...r, water: 0 }));
+              }}
+            >
+              Clear all water for this day
+            </Button>
+          )}
           <div className="mt-2 flex gap-2">
             <Input
               type="number"
@@ -135,19 +150,6 @@ export default function Daily() {
             />
             <Button onClick={addCustom} disabled={!custom || futureDate}>Add</Button>
           </div>
-          {rec.water > 0 && (
-            <Button
-              variant="ghost"
-              className="mt-2 w-full"
-              disabled={futureDate}
-              onClick={async () => {
-                if (await confirm({ title: 'Reset water?', message: `Set water for ${formatLong(date)} back to 0.`, confirmLabel: 'Reset', danger: true }))
-                  updateDaily(date, (r) => ({ ...r, water: 0 }));
-              }}
-            >
-              Reset water for this day
-            </Button>
-          )}
         </Card>
 
         <Card>
